@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Happy Birthday Prithvi! 🎉</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1b1035 0%, #090612 70%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 440px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      position: relative;
+      z-index: 10;
+      animation: fadeIn 0.5s ease;
+    }
+
+    .stage {
+      display: none;
+    }
+
+    .stage.active {
+      display: block;
+      animation: popUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 196, 0, 0.15);
+      color: #ffd166;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.25;
+      margin-bottom: 14px;
+      background: linear-gradient(90deg, #ff7eb3, #ffd166, #70d6ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    h2 {
+      font-size: 23px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+      color: #ffffff;
+    }
+
+    p {
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #d6d3e8;
+      margin-bottom: 20px;
+    }
+
+    .emoji-big {
+      font-size: 56px;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 14px 20px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d8d, #ff8c42);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(255, 77, 141, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 26px rgba(255, 77, 141, 0.5);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e4e1f5;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    #runaway-btn {
+      transition: left 0.12s ease, top 0.12s ease;
+    }
+
+    .roast-msg {
+      color: #ff8fa3;
+      font-size: 14px;
+      font-weight: 600;
+      min-height: 22px;
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+
+    /* Scanner Bar */
+    .scan-box {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+
+    .scan-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.4s ease;
+    }
+
+    .scan-item:last-child {
+      border-bottom: none;
+    }
+
+    .scan-item.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .scan-val {
+      font-weight: 700;
+      color: #ffd166;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #70d6ff, #ff7eb3, #ffd166);
+      transition: width 0.4s ease;
+    }
+
+    /* Gift Box */
+    .gift-btn {
+      font-size: 84px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      margin: 10px 0 16px;
+      animation: shake 1.4s infinite;
+      padding: 10px;
+    }
+
+    /* Final Wish Box */
+    .wish-box {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 18px;
+      padding: 20px 18px;
+      text-align: left;
+      margin: 18px 0 22px;
+    }
+
+    .wish-box p {
+      color: #f3f1ff;
+      font-size: 15px;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+
+    .wish-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .signature {
+      text-align: right;
+      font-weight: 700;
+      color: #ffd166 !important;
+      margin-top: 8px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.92) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-10deg) scale(1.06); }
+      40% { transform: rotate(10deg) scale(1.06); }
+      60% { transform: rotate(-6deg) scale(1.03); }
+      80% { transform: rotate(6deg) scale(1.03); }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="card">
+    <!-- STAGE 1: FUNNY VERIFICATION -->
+    <div class="stage active" id="stage-1">
+      <div class="badge">🚨 Midnight Alert</div>
+      <div class="emoji-big">🕵️‍♂️</div>
+      <h2>Ruko Zara! Identity Check</h2>
+      <p>System ne detect kiya hai ki abhi-abhi 12 baje ek legend (aur thoda sa aalsi insaan) ka birthday start hua hai. Sach batao, kya tum hi <strong>Prithvi</strong> ho?</p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="goToStage(2)">Haan, main hi Prithvi hoon 😎</button>
+        <button class="btn-secondary" onclick="fakeNo()">Nahi, galat link khul gaya</button>
+      </div>
+      <p class="roast-msg" id="stage1-msg"></p>
+    </div>
+
+    <!-- STAGE 2: PARTY AGREEMENT TRAP -->
+    <div class="stage" id="stage-2">
+      <div class="badge">📜 Zaroori Agreement</div>
+      <div class="emoji-big">🍕</div>
+      <h2>Birthday Gift Unlock Karne Se Pehle...</h2>
+      <p>Aage badhne ke liye ek simple sawaal: <strong>Prithvi</strong>, aaj ki grand birthday party de raha hai na?</p>
+      <div class="btn-group">
+        <button class="btn-primary" onclick="startScan()">Haan pakka, full party meri taraf se! 🍔🎉</button>
+        <button class="btn-secondary" id="runaway-btn">Nahi dunga, paise nahi hain 😭</button>
+      </div>
+      <p class="roast-msg" id="stage2-msg"></p>
+    </div>
+
+    <!-- STAGE 3: FUNNY PERSONALITY SCAN -->
+    <div class="stage" id="stage-3">
+      <div class="badge">⚙️ Scanning Prithvi...</div>
+      <h2>Official Birthday Report Card</h2>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="scan-box">
+        <div class="scan-item" id="scan-1">
+          <span>Bakchodi & Masti Level</span>
+          <span class="scan-val">1000% 🔥</span>
+        </div>
+        <div class="scan-item" id="scan-2">
+          <span>Party Dene Ki Speed</span>
+          <span class="scan-val">2G Network 🐢</span>
+        </div>
+        <div class="scan-item" id="scan-3">
+          <span>Dosti & Loyalty</span>
+          <span class="scan-val">100% Real 💯</span>
+        </div>
+        <div class="scan-item" id="scan-4">
+          <span>Umra Update</span>
+          <span class="scan-val">+1 Saal Aur Budha 😂</span>
+        </div>
+      </div>
+      <button class="btn-primary hidden" id="after-scan-btn" onclick="goToStage(4)">Ab Mera Gift Dikhao 🎁</button>
+    </div>
+
+    <!-- STAGE 4: TAP THE GIFT BOX -->
+    <div class="stage" id="stage-4">
+      <div class="badge">🎁 Special Delivery</div>
+      <h2>Prithvi Ka Birthday Gift Ready Hai!</h2>
+      <p id="gift-hint">Box ko kholne ke liye ispar tap karo 👇</p>
+      <button class="gift-btn" id="gift-box" onclick="tapGift()">🎁</button>
+      <p class="roast-msg" id="stage4-msg"></p>
+    </div>
+
+    <!-- STAGE 5: GRAND FINALE & HEARTFELT WISH -->
+    <div class="stage" id="stage-5">
+      <div class="badge">🎂 12:00 AM Special</div>
+      <div class="emoji-big">🥳🎉</div>
+      <h1>Happy Birthday Prithvi!</h1>
+      <p style="font-size: 14px; color: #ffd166; margin-bottom: 10px;">
+        (bandi toh budget se thoda bahar thi bhai, par dil se yeh wish hai 😂❤️)
+      </p>
+
+      <div class="wish-box">
+        <p>Happy Birthday mere bhai <strong>Prithvi</strong>! 🎂✨</p>
+        <p>Mazaak apni jagah hai, par sach mein tu un logon mein se hai jinke hone se har din thoda zyada funny aur better lagta hai. Tera saath aur hamari bakchodi hamesha best memories banati hai.</p>
+        <p>Dil se yahi dua hai ki yeh naya saal teri life mein dher saari khushiyan, success, aur woh sab kuch leke aaye jo tu chahta hai. Hamesha khush reh, mast reh, aur aise hi aage badhta reh!</p>
+        <p class="signature">— Harsh </p>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn-primary" onclick="launchCelebration()">Aur Confetti Udao! 🎊</button>
+        <button class="btn-secondary" onclick="restartAll()">Phir Se Dekho 🔁</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function goToStage(num) {
+      document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+      document.getElementById('stage-' + num).classList.add('active');
+
+      // Reset runaway button position if leaving stage 2
+      const runBtn = document.getElementById('runaway-btn');
+      if (num !== 2 && runBtn) {
+        runBtn.style.position = '';
+        runBtn.style.left = '';
+        runBtn.style.top = '';
+      }
+    }
+
+    // Stage 1 funny rejection
+    let noCount = 0;
+    const noReplies = [
+      "Jhoot mat bol bhai, tu hi Prithvi hai! Upar wala button daba 😂",
+      "Chup chap 'Haan' daba de, sharma mat 😏",
+      "System sab jaanta hai Prithvi, bhaag nahi sakta! 👆"
+    ];
+
+    function fakeNo() {
+      const msg = document.getElementById('stage1-msg');
+      msg.textContent = noReplies[noCount % noReplies.length];
+      noCount++;
+    }
+
+    // Stage 2 runaway button (works on both mobile touch & desktop hover)
+    const runawayBtn = document.getElementById('runaway-btn');
+    const stage2Msg = document.getElementById('stage2-msg');
+    let escapeCount = 0;
+    const escapeLines = [
+      "Oye! Bhaag kahan raha hai, party toh deni padegi 😂",
+      "Kanjoosi band kar Prithvi! 🍕",
+      "Yeh button pakda nahi jayega, upar wala daba de 😜",
+      "Screenshot le liya hai maine, ab party cancel nahi hogi! 📸"
+    ];
+
+    function moveRunawayButton(e) {
+      if (e) e.preventDefault();
+      const btnRect = runawayBtn.getBoundingClientRect();
+      const padding = 20;
+      const maxX = Math.max(padding, window.innerWidth - btnRect.width - padding);
+      const maxY = Math.max(padding, window.innerHeight - btnRect.height - padding);
+
+      const randomX = Math.floor(Math.random() * (maxX - padding)) + padding;
+      const randomY = Math.floor(Math.random() * (maxY - padding)) + padding;
+
+      runawayBtn.style.position = 'fixed';
+      runawayBtn.style.left = randomX + 'px';
+      runawayBtn.style.top = randomY + 'px';
+      runawayBtn.style.zIndex = '50';
+
+      stage2Msg.textContent = escapeLines[escapeCount % escapeLines.length];
+      escapeCount++;
+    }
+
+    runawayBtn.addEventListener('mouseover', moveRunawayButton);
+    runawayBtn.addEventListener('touchstart', moveRunawayButton, { passive: false });
+    runawayBtn.addEventListener('click', moveRunawayButton);
+
+    // Stage 3 scanner animation
+    function startScan() {
+      goToStage(3);
+      const fill = document.getElementById('progress-fill');
+      const btn = document.getElementById('after-scan-btn');
+      btn.classList.add('hidden');
+      fill.style.width = '0%';
+
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById('scan-' + i).classList.remove('show');
+      }
+
+      setTimeout(() => { fill.style.width = '25%'; document.getElementById('scan-1').classList.add('show'); }, 400);
+      setTimeout(() => { fill.style.width = '50%'; document.getElementById('scan-2').classList.add('show'); }, 1100);
+      setTimeout(() => { fill.style.width = '75%'; document.getElementById('scan-3').classList.add('show'); }, 1800);
+      setTimeout(() => { fill.style.width = '100%'; document.getElementById('scan-4').classList.add('show'); }, 2500);
+      setTimeout(() => { btn.classList.remove('hidden'); }, 3000);
+    }
+
+    // Stage 4 gift box taps
+    let giftTaps = 0;
+    function tapGift() {
+      giftTaps++;
+      const msg = document.getElementById('stage4-msg');
+      const box = document.getElementById('gift-box');
+
+      if (giftTaps === 1) {
+        msg.textContent = "Arre itne dheere? Thoda aur zor se tap kar! 💪";
+        box.style.transform = "scale(1.15)";
+      } else if (giftTaps === 2) {
+        msg.textContent = "Bas ek baar aur... lagta hai kuch bada nikalne wala hai 👀";
+        box.style.transform = "scale(1.25)";
+      } else {
+        giftTaps = 0;
+        msg.textContent = "";
+        box.style.transform = "scale(1)";
+        goToStage(5);
+        launchCelebration();
+      }
+    }
+
+    function restartAll() {
+      noCount = 0;
+      escapeCount = 0;
+      giftTaps = 0;
+      document.getElementById('stage1-msg').textContent = '';
+      document.getElementById('stage2-msg').textContent = '';
+      document.getElementById('stage4-msg').textContent = '';
+      goToStage(1);
+    }
+
+    // Confetti Canvas Engine (Zero External Dependencies)
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    const colors = ['#ff4d8d', '#ffd166', '#70d6ff', '#06d6a0', '#c77dff', '#ff8c42', '#ffffff'];
+
+    function launchCelebration() {
+      for (let i = 0; i < 160; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height * 0.5,
+          w: Math.random() * 10 + 5,
+          h: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 6,
+          vy: Math.random() * 4 + 3,
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 12,
+          opacity: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.06; // gravity
+        p.angle += p.spin;
+
+        if (p.y > canvas.height + 20) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.angle * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      }
+
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+  </script>
+</body>
+</html>
